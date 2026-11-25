@@ -27,7 +27,7 @@ private:
 	Vector3 mDirection{};
 	float mRotationY = 0.0f;
 
-	float mSpeed = 10.0f;
+	float mSpeed = 20.0f;
 	float mFireInterval = 0.1f;
 	float mFireTimer = 0.0f;
 	bool isAcctive = false;

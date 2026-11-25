@@ -25,12 +25,14 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
 
 	if (mFireTimer > 0) {
-		mFireTimer--;
+		mFireTimer-=dt;
 	}
 
-	if (cmd.isFire) {
-		mShotThisFrame = true;
-		mFireTimer = dt;
+	if (mFireTimer <= 0) {
+		if (cmd.isFire) {
+			mShotThisFrame = true;
+			mFireTimer = mFireInterval;
+		}
 	}
 
 }
