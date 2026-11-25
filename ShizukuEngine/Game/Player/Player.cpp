@@ -15,6 +15,11 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 
 	mShotThisFrame = false;
 
+	mInvincibilityTime--;
+	if (mInvincibilityTime <= 0) {
+		mInvincibilityTime = 0;
+	}
+
 	mPosition += cmd.move * (mSpeed * dt);
 	mPosition.x = std::clamp(mPosition.x, -kFieldHalf, kFieldHalf);
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
@@ -31,7 +36,9 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 }
 
 void Player::UpDateDamage() {
+	if (mInvincibilityTime > 0) { return; }
 	mHp -= damage;
+	mInvincibilityTime = 10.0f;
 }
 
 void Player::Draw(ShizukuEngine* engine) {

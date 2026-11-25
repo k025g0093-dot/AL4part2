@@ -44,9 +44,11 @@ private:
 	Vector3 mPosition{};
 	float mRotationY = 0.0f;
 
-	int damage = 1;
+	int damage = 3;
 	int mHp = mMaxHp;
 	int mMaxHp = 50;
+	/*無敵時間*/
+	float mInvincibilityTime = 10.0f;
 
 	float mSpeed={};
 	float mFireInterval = 0.1f;

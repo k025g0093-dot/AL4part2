@@ -61,7 +61,8 @@ private:
 
 	int damage = 1;
 	int mHp = 4;
-
+	/*無敵時間*/
+	float mInvincibilityTime = 10.0f;
 
 	float mSpeed={};
 	float mFireInterval = 0.1f;

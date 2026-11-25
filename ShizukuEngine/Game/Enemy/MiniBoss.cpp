@@ -16,6 +16,12 @@ void MiniBoss::Initialize(
 
 void MiniBoss::Update(const Vector3& playerPosition, float dt) {
 	mDt = dt;
+
+	mInvincibilityTime--;
+	if (mInvincibilityTime <= 0) {
+		mInvincibilityTime = 0;
+	}
+
 	UpdateChase(playerPosition, dt);
 }
 
@@ -38,7 +44,9 @@ void MiniBoss::UpdateChase(const Vector3& playerPosition, float dt) {
 }
 
 void MiniBoss::UpDateDamage() {
+	if (mInvincibilityTime > 0) { return; }
 	mHp -= damage;
+	mInvincibilityTime = 10.0f;
 }
 
 

@@ -27,6 +27,11 @@ void Enemy::Initialize(
 void Enemy::Update(const Vector3& playerPosition, float dt) {
 	mDt = dt;
 
+	mInvincibilityTime--;
+	if (mInvincibilityTime <= 0) {
+		mInvincibilityTime = 0;
+	}
+
 	switch (mType)
 	{
 	case Enemy::Type::kChase:
@@ -77,7 +82,9 @@ void Enemy::UpdateRanged(const Vector3& playerPosition, float dt) {
 }
 
 void Enemy::UpDateDamage() {
+	if (mInvincibilityTime > 0) { return;}
 	mHp -= damage;
+	mInvincibilityTime = 10.0f;
 }
 
 

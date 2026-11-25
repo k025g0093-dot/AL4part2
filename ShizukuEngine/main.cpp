@@ -2,6 +2,8 @@
 #include "Game/GameScene.h"
 #include "Game/TitleScene.h"
 #include "Game/GameOver.h"
+#include "Game/GameClear.h"
+
 #include <Windows.h>
 #include <memory>
 
@@ -10,7 +12,7 @@ const int32_t kClineHeight = 720;
 
 GameScene* gameScene = nullptr;
 TitleScene* title = nullptr;
-//GameClear* clear_ = nullptr;
+GameClear* clear = nullptr;
 GameOver* gameOver = nullptr;
 
 
@@ -80,7 +82,14 @@ void ChangeScene() {
 
 		if (gameScene->IsClear()) {
 			/*ゲームクリア時の処理*/
+			if (gameScene->IsFinished()) {
+				scene = Scene::kGameClear;
+				delete gameScene;
+				gameScene = nullptr;
 
+				clear = new GameClear;
+				clear->Initialize(engine);
+			}
 
 		}
 		else {
@@ -124,9 +133,10 @@ void UpdateScene() {
 
 		gameScene->Update(1.0f / 60.0f);
 		break;
-		//case Scene::kGameClear: // ゲームクリア
-		//	clear_->Updete();
-		//	break;
+
+	case Scene::kGameClear: // ゲームクリア
+		clear->Update(1.0f / 60.0f);
+		break;
 
 	case Scene::kGameOver: // ゲームオーバー
 		gameOver->Update(1.0f / 60.0f);
@@ -142,19 +152,16 @@ void UpdateScene() {
 void DrawScene() {
 	switch (scene) {
 	case Scene::kTitle: // タイトル
-		// LoadDebugSettings();
 
 		title->Draw();
 		break;
 	case Scene::kGame: // ゲーム中
-		// LoadDebugSettings();
 
 		gameScene->Draw();
 		break;
-		//case Scene::kGameClear: // ゲームクリア
-		//	clear_->Draw();
-
-		//	break;
+	case Scene::kGameClear: // ゲームクリア
+		clear->Draw();
+		break;
 
 	case Scene::kGameOver: // ゲームオーバー
 		gameOver->Draw();
