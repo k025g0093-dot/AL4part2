@@ -10,9 +10,13 @@
 /*敵関係*/
 #include "Enemy/Enemy.h"
 #include "Enemy/MiniBoss.h"
+#include "Enemy/BigBoss.h"
 
 /*カメラ*/
 #include "FollowCamera.h"
+
+/*UI*/
+#include "UI/GameHud.h"
 
 class GameScene : public IScene
 {
@@ -54,8 +58,13 @@ private:
 	MiniBoss mMiniBoss;
 	std::list<MiniBoss*>allyMiniBoss;
 
+	BigBoss mBigBoss;
 
 	FollowCamera mFollowCamera;
+
+	/*HUD（体力バー・照準の向き）*/
+	GameHud mHud;
+	Vector3 mAimDirection{ 0.0f, 0.0f, 1.0f };
 
 
 
@@ -66,6 +75,7 @@ private:
 	int dancce = 0;
 	int bulletModel = 0;
 	int enemyMode = 0;
+	int chargeWarningModel = 0; // 中ボスの突進予告
 
 	//ゲームの状態
 	bool isFinished = false;
@@ -75,6 +85,8 @@ private:
 	int mSpawnCount = 0;
 	float mSpawnTimer = 0.0f;
 	float mSpawnInterval = 2.0f;
+	int mEnemiesDefeated = 0;
 	const int mMaxEnemyCount = 40;
+	float intervalMarkupRate = 0.01f;
 };
 

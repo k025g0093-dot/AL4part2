@@ -151,6 +151,7 @@
     </ProjectReference>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Enemy\BigBoss.cpp" />
     <ClCompile Include="Game\Enemy\Enemy.cpp" />
     <ClCompile Include="Game\Enemy\MiniBoss.cpp" />
     <ClCompile Include="Game\FollowCamera.cpp" />
@@ -208,6 +209,7 @@
     <ClCompile Include="Game\TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\Enemy\BigBoss.h" />
     <ClInclude Include="Game\Enemy\Enemy.h" />
     <ClInclude Include="Game\Enemy\EnemyCommand.h" />
     <ClInclude Include="Game\Enemy\MiniBoss.h" />

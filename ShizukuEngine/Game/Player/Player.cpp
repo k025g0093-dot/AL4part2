@@ -25,6 +25,7 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
 
 	mRotationY = std::atan2(cmd.move.x, cmd.move.z);
+	mRotationY = std::atan2(cmd.aim.x, cmd.aim.z);
 
 	if (mFireTimer > 0) {
 		mFireTimer-=dt;
@@ -43,6 +44,9 @@ void Player::UpDateDamage() {
 	if (mInvincibilityTime > 0) { return; }
 	mHp -= damage;
 	mInvincibilityTime = 10.0f;
+	if (mHp <= 0) {
+		mIsAlive = false;
+	}
 }
 
 void Player::Draw(ShizukuEngine* engine) {

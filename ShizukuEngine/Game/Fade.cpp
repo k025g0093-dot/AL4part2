@@ -4,7 +4,8 @@
 void Fade::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	texture=mEngine->LoadTexture("white1x1.png");
+	// resources フォルダの中にあるので、パスに resources/ を付ける
+	texture=mEngine->LoadTexture("resources/white1x1.png");
 }
 
 void Fade::Start(Status status, float duration) {

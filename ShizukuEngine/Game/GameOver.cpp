@@ -1,7 +1,26 @@
 #include "GameOver.h"
+#include <algorithm>
+#include <cmath>
+
+// UIの配置（画面は 1280x720、スプライトは左上が基準）
+namespace {
+	constexpr float kScreenW = 1280.0f;
+	constexpr float kScreenH = 720.0f;
+	constexpr float kLogoW = 934.0f;   // ロゴ画像の大きさ
+	constexpr float kLogoH = 239.0f;
+	constexpr float kLogoY = 160.0f;   // ロゴの上端
+	constexpr float kPromptW = 468.0f; // PRESS SPACE の画像の大きさ
+	constexpr float kPromptH = 62.0f;
+	constexpr float kPromptY = 500.0f;
+}
 
 void GameOver::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
+
+	//UIの画像読み込み（フェードより先に読み込み、フェードが一番上に描かれるようにする）
+	mTexBackground = mEngine->LoadTexture("resources/ui/over_bg.png");
+	mTexLogo = mEngine->LoadTexture("resources/ui/over_logo.png");
+	mTexPrompt = mEngine->LoadTexture("resources/ui/press_space_title.png");
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
@@ -10,6 +29,8 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 }
 
 void GameOver::Update(float dt) {
+
+	mUiTime += dt;
 
 	mFade->Update();
 
@@ -47,6 +68,19 @@ void GameOver::Update(float dt) {
 
 void GameOver::Draw() {
 
-	mFade->Draw();
+	// 背景
+	mEngine->DrawSprite({ 0.0f, 0.0f }, 0.0f, kScreenW, kScreenH, { 1.0f, 1.0f, 1.0f, 1.0f }, mTexBackground);
 
+	// ロゴ：最初の0.8秒でふわっと現れ、そのあとはゆっくり上下に揺れる
+	const float logoAlpha = std::clamp(mUiTime / 0.8f, 0.0f, 1.0f);
+	const float logoY = kLogoY + std::sin(mUiTime * 2.0f) * 6.0f;
+	mEngine->DrawSprite({ (kScreenW - kLogoW) * 0.5f, logoY }, 0.0f, kLogoW, kLogoH, { 1.0f, 1.0f, 1.0f, logoAlpha }, mTexLogo);
+
+	// PRESS SPACE：入力を受け付けている間だけ点滅させる
+	if (mPhese == Phese::kMain) {
+		const float blink = 0.35f + 0.65f * std::abs(std::sin(mUiTime * 3.0f));
+		mEngine->DrawSprite({ (kScreenW - kPromptW) * 0.5f, kPromptY }, 0.0f, kPromptW, kPromptH, { 1.0f, 1.0f, 1.0f, blink }, mTexPrompt);
+	}
+
+	mFade->Draw();
 }

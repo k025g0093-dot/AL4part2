@@ -115,6 +115,16 @@ void ChangeScene() {
 			title = new TitleScene;
 			title->Initialize(engine);
 		}
+		break;
+	case Scene::kGameClear:
+		if (clear->IsFinished()) {
+			scene = Scene::kTitle;
+			delete clear;
+			clear = nullptr;
+			title = new TitleScene;
+			title->Initialize(engine);
+		}
+		break;
 
 	default:
 		break;

@@ -43,6 +43,7 @@ void Enemy::Update(const Vector3& playerPosition, float dt) {
 	default:
 		break;
 	}
+	color = { 1.0f, 1.0f, 1.0f, 1.0f };
 }
 
 void Enemy::UpdateChase(const Vector3& playerPosition, float dt) {
@@ -83,8 +84,12 @@ void Enemy::UpdateRanged(const Vector3& playerPosition, float dt) {
 
 void Enemy::UpDateDamage() {
 	if (mInvincibilityTime > 0) { return;}
+	color = { 1.0f, 1.0f, 1.0f, 0.50f };
 	mHp -= damage;
 	mInvincibilityTime = 10.0f;
+	if (mHp < 0) {
+		mIsAlive = false;
+	}
 }
 
 
@@ -95,7 +100,7 @@ void Enemy::Draw(ShizukuEngine*engine) {
 			mPosition,
 			{ 0.0f, mRotationY, 0.0f },
 			{ 1.0f, 1.0f, 1.0f },
-			{ 1.0f, 1.0f, 1.0f, 1.0f }
+			color
 		);
 	}
 }

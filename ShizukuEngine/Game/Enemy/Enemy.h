@@ -1,6 +1,6 @@
 #pragma once
 #include "EnemyCommand.h"
-
+#include "../../ShizukuEngine/Engine/Math/Vector4.h"
 
 class ShizukuEngine;
 class Enemy
@@ -56,11 +56,13 @@ private:
 	int mAnimation = -1;
 
 	Vector3 mPosition{};
+	Vector4 color{};
+
 	float mRotationY = 0.0f;
 	Type mType{};
 
-	int damage = 1;
-	int mHp = 4;
+	int damage = 4;
+	int mHp = 1;
 	/*無敵時間*/
 	float mInvincibilityTime = 10.0f;
 
