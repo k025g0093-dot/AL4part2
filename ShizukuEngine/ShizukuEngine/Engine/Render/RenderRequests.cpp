@@ -194,14 +194,20 @@ void RenderRequests::Render3DTarget(
 		if (std::abs(safeScale.y) < minScale) safeScale.y = (safeScale.y >= 0.0f) ? minScale : -minScale;
 		if (std::abs(safeScale.z) < minScale) safeScale.z = (safeScale.z >= 0.0f) ? minScale : -minScale;
 
+		/*リクエストごとに使うワールド行列を変える*/
 		if (request.isParticle) {
 			mInstanceData[i].World = Multiply(Multiply(MakeScaleMatrix(safeScale), mBillBoard), MakeTranslateMatrix(safePos));
+		}
+		else if (request.useWorldMatrix) {
+			mInstanceData[i].World = request.worldMatrix;
 		}
 		else {
 			mInstanceData[i].World = MakeAffineMatrix(safeScale, safeRot, safePos);
 		}
 		mInstanceData[i].WVP = Multiply(mInstanceData[i].World, mViewProjectionMatrix);
 		mInstanceData[i].Color = request.color;
+		mInstanceData[i].uvOffest = request.uvOffset;
+		mInstanceData[i].uvSize = request.uvSize;
 	}
 
 
@@ -412,6 +418,8 @@ void RenderRequests::Render2DTarget(
 		mInstanceData[instanceOffset + i].WVP = Multiply(mInstanceData[instanceOffset + i].World, mOrtho);
 
 		mInstanceData[instanceOffset + i].Color = request.color;
+		mInstanceData[instanceOffset + i].uvOffest = request.uvOffset;
+		mInstanceData[instanceOffset + i].uvSize = request.uvSize;
 	}
 
 	//今セットしているブレンドモード
