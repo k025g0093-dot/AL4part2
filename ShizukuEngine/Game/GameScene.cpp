@@ -10,9 +10,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/field/field.obj");
-	player = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
-	dancce = mEngine->LoadAnimation("resources/Flair/Flair.dae", player);
-	dancce = mEngine->CreateAnimator(dancce);
+	// 自機は通常モデル（ボーン・アニメーションなし）に差し替え
+	player = mEngine->LoadModel("resources/player/player.fbx");
 
 	bulletModel = mEngine->LoadModel("resources/bullet/bullet.fbx");
 	enemyMode = mEngine->LoadModel("resources/enemy/enemy.fbx");
@@ -21,7 +20,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	mSpawnCount = 0;
 
-	mPlayer.Initialize(player,dancce, Vector3{ 0.0f,0.0f,0.0f });
+	mPlayer.Initialize(player, -1, Vector3{ 0.0f,0.0f,0.0f });
 	mFollowCamera.Initialize(mPlayer.GetPosition());
 
 

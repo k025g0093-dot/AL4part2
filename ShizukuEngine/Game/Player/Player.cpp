@@ -24,6 +24,8 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 	mPosition.x = std::clamp(mPosition.x, -kFieldHalf, kFieldHalf);
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
 
+	mRotationY = std::atan2(cmd.move.x, cmd.move.z);
+
 	if (mFireTimer > 0) {
 		mFireTimer-=dt;
 	}
@@ -44,9 +46,8 @@ void Player::UpDateDamage() {
 }
 
 void Player::Draw(ShizukuEngine* engine) {
-		engine->DrawSkinnedModel(
+		engine->DrawModel(
 			mModel,
-			mAnimation,
 			mPosition ,
 			{ 0.0f, mRotationY, 0.0f },
 			{ 1.0f, 1.0f, 1.0f },
