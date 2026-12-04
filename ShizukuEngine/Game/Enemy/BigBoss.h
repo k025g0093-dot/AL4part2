@@ -32,6 +32,9 @@ public:
 
 	void Attack(const Vector3& playerPosition,float dt);
 
+	// 突進の予測線（溜めに入った瞬間の位置から、決まった向きへ伸びる線）
+	void DrawChargeLine(ShizukuEngine* engine);
+
 	// 突進の予告表示に使うモデルを設定する
 	void SetWarningModel(int model) { mWarningModel = model; }
 
@@ -57,6 +60,7 @@ private:
 
 	Vector3 mPosition{};
 	Vector3 mChargeDirection{};
+	Vector3 mChargeStartPosition{}; // 突進を始めた位置（予測線の起点）
 	Vector4 color{};
 	float mRotationY = 0.0f;
 
@@ -90,6 +94,11 @@ private:
 
 	bool isAttack = false;
 	bool mIsChargeDirectionLocked = false;
+
+	/*予測線の見た目*/
+	static constexpr float kChargeHalfWidth = 2.5f;   // 中心から線までの距離（体の幅）
+	static constexpr int   kChargeLineCount = 5;      // 1本の線を何本重ねて太く見せるか
+	static constexpr float kChargeLineSpacing = 0.04f; // 重ねる間隔
 
 	State mState = State::kMove;
 

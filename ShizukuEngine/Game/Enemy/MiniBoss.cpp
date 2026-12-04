@@ -57,6 +57,13 @@ void MiniBoss::UpdateChase(const Vector3& playerPosition, float dt) {
 	if (mAttackTimer >= mAttackInterval) {
 		isAttack = true;
 		mIsChargeDirectionLocked = true;
+
+		// 突進の起点と向きを、溜めに入った瞬間に決めて固定する
+		mChargeStartPosition = mPosition;
+		mChargeDirection.x = std::sin(mRotationY);
+		mChargeDirection.y = 0.0f;
+		mChargeDirection.z = std::cos(mRotationY);
+
 		mState = State::kAttack;
 		mAttackTimer = 0.0f;
 	}
@@ -67,6 +74,9 @@ void MiniBoss::UpDateDamage() {
 	if (mInvincibilityTime > 0) { return; }
 	color = { 1.0f, 1.0f, 1.0f, 0.50f };
 	mHp -= damage;
+	if (mHp <=0) {
+		mIsAlive = false;
+	}
 	mInvincibilityTime = 10.0f;
 }
 
@@ -74,26 +84,8 @@ void MiniBoss::UpDateDamage() {
 void MiniBoss::Draw(ShizukuEngine* engine) {
 	if (mHp > 0) {
 
-		Vector3 pos{};
-		if (!mIsChargeDirectionLocked) {
-			pos = mPosition;
-		}
-
 		if (isAttack) {
-
-
-			engine->DrawLine(
-				// 1本目（右側）
-				{ pos.x + mChargeDirection.z * 2.5f, pos.y + 0.1f , pos.z - mChargeDirection.x * 2.5f },
-				{ pos.x + mChargeDirection.z * 2.5f + mChargeDirection.x * 40.0f, pos.y + 0.1f, pos.z - mChargeDirection.x * 2.5f + mChargeDirection.z * 40.0f },
-				{ 1.0f, 0.0f, 0.0f, 1.0f }
-			);
-			engine->DrawLine(
-				// 2本目（左側）
-				{ pos.x - mChargeDirection.z * 2.5f, pos.y + 0.1f, pos.z + mChargeDirection.x * 2.5f },
-				{ pos.x - mChargeDirection.z * 2.5f + mChargeDirection.x * 40.0f, pos.y + 0.1f, pos.z + mChargeDirection.x * 2.5f + mChargeDirection.z * 40.0f },
-				{ 1.0f, 0.0f, 0.0f, 1.0f }
-			);
+			DrawChargeLine(engine);
 		}
 
 		engine->DrawModel(
@@ -124,10 +116,7 @@ void MiniBoss::Attack(const Vector3& playerPosition, float dt) {
 	mWaitTimer += dt;
 	if (mWaitTimer >= mWaitTime) {
 
-
-		mChargeDirection.x = std::sin(mRotationY);
-		mChargeDirection.y = 0.0f;
-		mChargeDirection.z = std::cos(mRotationY);
+		// 向きは溜めに入った瞬間に決めたものを使う
 
 		mPosition.x +=
 			mChargeDirection.x * mChargeSpeed * dt;
@@ -145,5 +134,42 @@ void MiniBoss::Attack(const Vector3& playerPosition, float dt) {
 			mState = State::kMove;
 		}
 
+	}
+}
+
+void MiniBoss::DrawChargeLine(ShizukuEngine* engine) {
+
+	const Vector3& start = mChargeStartPosition;
+	const Vector3& forward = mChargeDirection;                       // 進む向き
+	const Vector3 side = { mChargeDirection.z, 0.0f, -mChargeDirection.x }; // 進む向きに垂直な横向き
+	const float length = mChargeSpeed * mChargeTime;                  // 実際に突進する距離
+	const float y = start.y + 0.1f;                                   // 床とのちらつき防止
+
+	// 溜めの間は点滅（突進が近いほど速く）、突進中は点灯
+	float brightness = 1.0f;
+	if (mWaitTimer < mWaitTime) {
+		const float t = std::clamp(mWaitTimer / mWaitTime, 0.0f, 1.0f);
+		brightness = 0.35f + 0.65f * std::abs(std::sin(mWaitTimer * (8.0f + 24.0f * t)));
+	}
+	const Vector4 lineColor = { brightness, 0.1f * brightness, 0.1f * brightness, 1.0f };
+
+	// 左右の縁：縁の位置から内側へ少しずつずらして重ね、太く見せる
+	for (int edge = -1; edge <= 1; edge += 2) {
+		for (int i = 0; i < kChargeLineCount; ++i) {
+			const float offset = edge * (kChargeHalfWidth - i * kChargeLineSpacing);
+			const Vector3 lineStart = { start.x + side.x * offset, y, start.z + side.z * offset };
+			const Vector3 lineEnd = { lineStart.x + forward.x * length, y, lineStart.z + forward.z * length };
+			engine->DrawLine(lineStart, lineEnd, lineColor);
+		}
+	}
+
+	// 終点の横線：どこまで突っ込んでくるかを示す
+	for (int i = 0; i < kChargeLineCount; ++i) {
+		const float distance = length - i * kChargeLineSpacing;
+		const Vector3 center = { start.x + forward.x * distance, y, start.z + forward.z * distance };
+		engine->DrawLine(
+			{ center.x + side.x * kChargeHalfWidth, y, center.z + side.z * kChargeHalfWidth },
+			{ center.x - side.x * kChargeHalfWidth, y, center.z - side.z * kChargeHalfWidth },
+			lineColor);
 	}
 }

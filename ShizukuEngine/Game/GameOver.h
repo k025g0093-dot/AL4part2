@@ -14,6 +14,12 @@ public:
 
 	bool IsFinished()const { return isFinished; }
 
+	bool IsTitle()const { return isTitle; }
+
+
+private:
+	void UpdateGameOverUI();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -23,17 +29,24 @@ private:
 	Fade* mFade = nullptr;
 
 	//素材（モデルど）int型で指定
-	//UI（スプライトは同じ描画順の中でテクスチャ番号の小さい順に描かれるので、
-	//  背景 → ロゴ → 文字 → フェード の順に読み込んで重なり順を決めている）
-	int mTexBackground = -1;
-	int mTexLogo = -1;
-	int mTexPrompt = -1;
-	float mUiTime = 0.0f; // ロゴや点滅の演出用
 
 
+	int selectUi = -1;
+	int gameOverUI = 0;
 
 	//ゲームの状態
 	bool isFinished = false;
+
+	/*各シーンへの移動*/
+
+	bool isTitle = false;
+
+	Vector2 mPauseCursorPos = { 440,307 };
+	Vector2 mPauseCursorScale = { 370,100 };
+	int mSelectIndex = 0;
+	int mMaxSelectIndex = 2;
+	float mSelectAlpha = 0.7f;
+	float mAlphaSpeed = 0.012f;
 
 
 };

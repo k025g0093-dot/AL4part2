@@ -1,26 +1,10 @@
 #include "GameOver.h"
-#include <algorithm>
-#include <cmath>
-
-// UIの配置（画面は 1280x720、スプライトは左上が基準）
-namespace {
-	constexpr float kScreenW = 1280.0f;
-	constexpr float kScreenH = 720.0f;
-	constexpr float kLogoW = 934.0f;   // ロゴ画像の大きさ
-	constexpr float kLogoH = 239.0f;
-	constexpr float kLogoY = 160.0f;   // ロゴの上端
-	constexpr float kPromptW = 468.0f; // PRESS SPACE の画像の大きさ
-	constexpr float kPromptH = 62.0f;
-	constexpr float kPromptY = 500.0f;
-}
 
 void GameOver::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	//UIの画像読み込み（フェードより先に読み込み、フェードが一番上に描かれるようにする）
-	mTexBackground = mEngine->LoadTexture("resources/ui/over_bg.png");
-	mTexLogo = mEngine->LoadTexture("resources/ui/over_logo.png");
-	mTexPrompt = mEngine->LoadTexture("resources/ui/press_space_title.png");
+	selectUi = mEngine->LoadTexture("resources/white1x1.png");
+	gameOverUI= mEngine->LoadTexture("resources/GameUI/GameOver.png");
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
@@ -29,8 +13,6 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 }
 
 void GameOver::Update(float dt) {
-
-	mUiTime += dt;
 
 	mFade->Update();
 
@@ -45,10 +27,7 @@ void GameOver::Update(float dt) {
 		break;
 	case Phese::kMain:
 
-		if (mEngine->GetInput().GetKeyDown(VK_SPACE)) {
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese=Phese::kFadeOut;
-		}
+		UpdateGameOverUI();
 
 		break;
 	case Phese::kFadeOut:
@@ -61,26 +40,98 @@ void GameOver::Update(float dt) {
 	default:
 		break;
 	}
-
-
-
 }
 
 void GameOver::Draw() {
 
-	// 背景
-	mEngine->DrawSprite({ 0.0f, 0.0f }, 0.0f, kScreenW, kScreenH, { 1.0f, 1.0f, 1.0f, 1.0f }, mTexBackground);
+	mFade->Draw();
 
-	// ロゴ：最初の0.8秒でふわっと現れ、そのあとはゆっくり上下に揺れる
-	const float logoAlpha = std::clamp(mUiTime / 0.8f, 0.0f, 1.0f);
-	const float logoY = kLogoY + std::sin(mUiTime * 2.0f) * 6.0f;
-	mEngine->DrawSprite({ (kScreenW - kLogoW) * 0.5f, logoY }, 0.0f, kLogoW, kLogoH, { 1.0f, 1.0f, 1.0f, logoAlpha }, mTexLogo);
+	mEngine->DrawSprite(
+		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
+		{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
+		selectUi
+	);
 
-	// PRESS SPACE：入力を受け付けている間だけ点滅させる
-	if (mPhese == Phese::kMain) {
-		const float blink = 0.35f + 0.65f * std::abs(std::sin(mUiTime * 3.0f));
-		mEngine->DrawSprite({ (kScreenW - kPromptW) * 0.5f, kPromptY }, 0.0f, kPromptW, kPromptH, { 1.0f, 1.0f, 1.0f, blink }, mTexPrompt);
+	mEngine->DrawSprite(
+		{ 0,0 }, 0, 1280, 720,
+		{ 1, 1, 1, 1 },
+		gameOverUI
+	);
+
+}
+
+
+
+void GameOver::UpdateGameOverUI() {
+
+	int nextIndex = mSelectIndex;
+
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+
+		nextIndex = mSelectIndex - 1;
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+
+		nextIndex = mSelectIndex + 1;
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
 	}
 
-	mFade->Draw();
+	if (nextIndex != mSelectIndex) {
+		mSelectIndex = nextIndex;
+		if (mSelectIndex == 0) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 370,100 };
+			mPauseCursorPos.y = 307;
+		}
+		else if (mSelectIndex == 1) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 203,85 };
+			mPauseCursorPos.y = 437;
+		}
+
+	}
+
+	/*ポーズ中に選択したものでどのシーンにとぶか*/
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+		switch (mSelectIndex)
+		{
+		case 0:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+
+			isTitle= false;
+			break;
+		case 1:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTitle = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	mSelectAlpha -= mAlphaSpeed;
+	if (mSelectAlpha < 0.2f) {
+		mAlphaSpeed *= -1;
+	}
+	else if (mSelectAlpha > 0.8f) {
+		mAlphaSpeed *= -1;
+	}
+
 }
+

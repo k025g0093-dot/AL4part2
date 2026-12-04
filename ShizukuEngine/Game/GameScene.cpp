@@ -28,6 +28,13 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
+
+	/*カメラの初期化*/
+	mFollowCamera.Initialize(mPlayer.GetPosition());
+	mEngine->GetCamera().SetCameraPos(
+		mFollowCamera.Update(mPlayer.GetPosition())
+	);
+
 }
 
 void GameScene::Update(float dt) {
