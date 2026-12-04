@@ -3,7 +3,7 @@
 
 void Line::Initialize(ID3D12Device* device) {
 
-	mMaxVertices = 8192;
+	mMaxVertices = 20000;
 	const UINT bufferSize = sizeof(LineVertex) * mMaxVertices;
 
 	mPVertexResource = CreateBufferResource(device, bufferSize);

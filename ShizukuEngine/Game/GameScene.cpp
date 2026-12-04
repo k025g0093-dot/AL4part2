@@ -150,8 +150,6 @@ void GameScene::Run(float dt) {
 
 			delete enemy;
 			mEnemiesDefeated++;
-			mPlayer.SetFireInterval(intervalMarkupRate + (mEnemiesDefeated * 0.01f));
-
 			return true;
 		}
 		return false;
@@ -162,12 +160,18 @@ void GameScene::Run(float dt) {
 
 			delete miniBoss;
 			mEnemiesDefeated++;
-			mPlayer.SetFireInterval(intervalMarkupRate + (mEnemiesDefeated * 0.01f));
-
 			return true;
 		}
 		return false;
 		});
+
+
+	intervalMarkupRate = 1.0f - (mEnemiesDefeated - 10) * 0.01f;
+	if (intervalMarkupRate < 0.1f) {
+		intervalMarkupRate = 0.1f;
+	}
+
+	mPlayer.SetFireInterval(intervalMarkupRate);
 
 	for (PlayerBullet* bullet : allyBullets) {
 		bullet->Update(dt);

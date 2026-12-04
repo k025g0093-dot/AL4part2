@@ -8,7 +8,7 @@ class Player
 {
 public:
 
-	void Initialize(int model,int animationModel, const Vector3& position);
+	void Initialize(int model, int animationModel, const Vector3& position);
 
 	void Update(const PlayerCommand& cmd, float dt);
 
@@ -25,7 +25,7 @@ public:
 	int GetMaxHp()const { return mMaxHp; }
 	void UpDateDamage();
 
-	void SetFireInterval(float interval) { mFireInterval = mFireInterval-interval; }
+	void SetFireInterval(float interval) { mFireInterval = interval; }
 
 private:
 
