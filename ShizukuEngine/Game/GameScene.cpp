@@ -11,6 +11,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bulletModel = mEngine->LoadModel("resources/bullet/bullet.fbx");
 	enemyMode = mEngine->LoadModel("resources/enemy/enemy.fbx");
 	chargeWarningModel = mEngine->LoadModel("resources/enemy/charge_warning.fbx");
+	fenceModel = mEngine->LoadModel("resources/electric_fence/electric_fence.fbx");
 
 	allyEnemys.clear();
 
@@ -87,6 +88,9 @@ void GameScene::Draw() {
 
 	mEngine->DrawModel(field, {}, {}, { 1,1,1 }, { 1,1,1,1 });
 
+	// ステージ外周の電気柵（モデル自体が ±51 の位置に作ってあるので原点に置くだけ）
+	mEngine->DrawModel(fenceModel, {}, {}, { 1,1,1 }, { 1,1,1,1 });
+
 	mPlayer.Draw(mEngine);
 
 	mBigBoss.Draw(mEngine);
@@ -117,6 +121,7 @@ void GameScene::Run(float dt) {
 	// HUD用に照準の向きと体力を渡す
 	mAimDirection = cmd.aim;
 	mHud.Update(mPlayer.GetHp(), mPlayer.GetMaxHp(), dt);
+	mHud.UpdateBoss(mBigBoss.GetHp(), mBigBoss.GetMaxHp(), dt);
 
 	mBigBoss.Update(mPlayer.GetPosition(), dt);
 

@@ -76,6 +76,7 @@ private:
 	int bulletModel = 0;
 	int enemyMode = 0;
 	int chargeWarningModel = 0; // 中ボスの突進予告
+	int fenceModel = 0;         // ステージ外周の電気柵（自機の移動範囲 ±50 に合わせてある）
 
 	//ゲームの状態
 	bool isFinished = false;

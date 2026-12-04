@@ -27,6 +27,7 @@ public:
 	bool IsAttack()const { return isAttack; }
 
 	int GetHp()const { return mHp; }
+	int GetMaxHp()const { return mMaxHp; }
 	void UpDateDamage();
 
 
