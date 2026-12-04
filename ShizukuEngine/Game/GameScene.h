@@ -85,8 +85,15 @@ private:
 	int mSpawnCount = 0;
 	float mSpawnTimer = 0.0f;
 	float mSpawnInterval = 2.0f;
+
+
+	float mMiniBossSpawnTimer = 0.0f;
+	float mMiniBossSpawnInterval = 5.0f;
+
+
 	int mEnemiesDefeated = 0;
-	const int mMaxEnemyCount = 40;
+	const int mMaxEnemyCount = 30;
+	const int mMaxMiniBoss = 10;
 	float intervalMarkupRate = 0.01f;
 };
 

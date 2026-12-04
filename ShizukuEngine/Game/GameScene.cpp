@@ -181,6 +181,13 @@ void GameScene::Run(float dt) {
 		mSpawnTimer = 0.0f;
 		if (allyEnemys.size() < mMaxEnemyCount) {
 			SpwanEnemy();
+		}
+	}
+
+	mMiniBossSpawnTimer += dt;
+	if (mMiniBossSpawnTimer >= mMiniBossSpawnInterval) {
+		mMiniBossSpawnTimer = 0.0f;
+		if (allyMiniBoss.size() < mMaxMiniBoss) {
 			SpwanMiniBoss();
 		}
 	}
