@@ -57,8 +57,11 @@ public:
 	SoundData SoundLoad(const char* filename);
 
 	void SoundUnLoad(SoundData* soundData);
-	void SoundPlayer(
-		const SoundData& soundData);
+	// 再生した音のボイスを返す（止めるときに SoundStop に渡す）。loop が true ならループ再生
+	IXAudio2SourceVoice* SoundPlayer(
+		const SoundData& soundData, bool loop = false);
+	// SoundPlayer で返されたボイスを止めて破棄する
+	void SoundStop(IXAudio2SourceVoice* voice);
 	ComPtr<IXAudio2>xAudio2;
 
 private:

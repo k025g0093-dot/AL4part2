@@ -8,6 +8,8 @@ class GameClear : public IScene
 
 public:
 
+	~GameClear() override;
+
 	void Initialize(ShizukuEngine* engine)override;
 	void Update(float dt)override;
 	void Draw()override;
@@ -27,6 +29,10 @@ private:
 	Phese mPhese = Phese::kFadeIn;
 
 	Fade* mFade = nullptr;
+
+	//BGM（シーンに入ったらループ再生し、シーンを抜けるとき（デストラクタ）で止める）
+	SoundData mBgm{};
+	IXAudio2SourceVoice* mBgmVoice = nullptr;
 
 	//素材（モデルど）int型で指定
 	int gameClearUI = 0;

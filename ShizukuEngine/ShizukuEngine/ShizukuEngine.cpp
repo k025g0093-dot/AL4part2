@@ -115,9 +115,19 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-void ShizukuEngine::SoundPlay(SoundData soundData) {
+IXAudio2SourceVoice* ShizukuEngine::SoundPlay(SoundData soundData, bool loop) {
 	/*音楽再生*/
-	mSound->SoundPlayer(soundData);
+	return mSound->SoundPlayer(soundData, loop);
+}
+
+void ShizukuEngine::SoundStop(IXAudio2SourceVoice* voice) {
+	/*音楽停止*/
+	mSound->SoundStop(voice);
+}
+
+void ShizukuEngine::UnloadSound(SoundData* soundData) {
+	/*音楽データの解放*/
+	mSound->SoundUnLoad(soundData);
 }
 
 void ShizukuEngine::OnFileDropped(const std::wstring& path) {

@@ -1,10 +1,23 @@
 #include "GameOver.h"
 
+GameOver::~GameOver() {
+	// 鳴らしっぱなしにならないよう、止めてからデータを解放する
+	if (mEngine) {
+		mEngine->SoundStop(mBgmVoice);
+		mBgmVoice = nullptr;
+		mEngine->UnloadSound(&mBgm);
+	}
+}
+
 void GameOver::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
 	selectUi = mEngine->LoadTexture("resources/white1x1.png");
 	gameOverUI= mEngine->LoadTexture("resources/GameUI/GameOver.png");
+
+	//BGM
+	mBgm = mEngine->LoadSound("resources/sound/GameOver.wav");
+	mBgmVoice = mEngine->SoundPlay(mBgm, true);
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);

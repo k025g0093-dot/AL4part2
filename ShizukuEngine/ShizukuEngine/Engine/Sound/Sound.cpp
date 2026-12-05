@@ -70,10 +70,14 @@ SoundData Sound::SoundLoadWave(
     ChunkHeader data;
     file.read((char*)&data, sizeof(data));
 
-    //JUNKチャンクを検出した場合
-    if (strncmp(data.id, "JUNK", 4) == 0) {
-        //読み取り位置をJUNKチャンクの終わりまですすめる
-        file.seekg(data.size, std::ios_base::cur);
+    //data チャンクが見つかるまで、それ以外のチャンク（JUNK や LIST など）を読み飛ばす
+    while (strncmp(data.id, "data", 4) != 0) {
+        if (!file) {
+            assert(0 && "WAVファイルに data チャンクが見つかりません");
+            break;
+        }
+        //読み取り位置をチャンクの終わりまですすめる（サイズが奇数のときは1バイトの詰め物がある）
+        file.seekg(data.size + (data.size & 1), std::ios_base::cur);
         //再読み込み
         file.read((char*)&data, sizeof(data));
     }
@@ -156,9 +160,9 @@ SoundData Sound::SoundLoadMP3(const char* filename)
 }
 
 
-void Sound::SoundPlayer(
+IXAudio2SourceVoice* Sound::SoundPlayer(
 
-    const SoundData& soundData)
+    const SoundData& soundData, bool loop)
 {
 
     HRESULT result;
@@ -172,9 +176,22 @@ void Sound::SoundPlayer(
     buf.pAudioData = soundData.pBuffer;
     buf.AudioBytes = soundData.bufferSize;
     buf.Flags = XAUDIO2_END_OF_STREAM;
+    if (loop) {
+        buf.LoopCount = XAUDIO2_LOOP_INFINITE;
+    }
 
     result = pSourceVoice->SubmitSourceBuffer(&buf);
     result = pSourceVoice->Start();
+
+    return pSourceVoice;
+}
+
+void Sound::SoundStop(IXAudio2SourceVoice* voice)
+{
+    if (!voice) { return; }
+    voice->Stop();
+    voice->FlushSourceBuffers();
+    voice->DestroyVoice();
 }
 
 void Sound::SoundUnLoad(

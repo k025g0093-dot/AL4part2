@@ -1,10 +1,23 @@
 #include "GameClear.h"
 
+GameClear::~GameClear() {
+	// 鳴らしっぱなしにならないよう、止めてからデータを解放する
+	if (mEngine) {
+		mEngine->SoundStop(mBgmVoice);
+		mBgmVoice = nullptr;
+		mEngine->UnloadSound(&mBgm);
+	}
+}
+
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
 	selectUI = mEngine->LoadTexture("resources/white1x1.png");
 	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClear.png");
+
+	//BGM
+	mBgm = mEngine->LoadSound("resources/sound/GameClear.wav");
+	mBgmVoice = mEngine->SoundPlay(mBgm, true);
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
