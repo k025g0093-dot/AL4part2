@@ -50,7 +50,7 @@ private:
 	Vector2 mPauseCursorPos = { 440,307 };
 	Vector2 mPauseCursorScale = { 370,100 };
 	int mSelectIndex = 0;
-	int mMaxSelectIndex = 2;
+	int mMaxSelectIndex = 1; // 選択肢は「コンティニュー(0)」「タイトル(1)」の2つ
 	float mSelectAlpha = 0.7f;
 	float mAlphaSpeed = 0.012f;
 

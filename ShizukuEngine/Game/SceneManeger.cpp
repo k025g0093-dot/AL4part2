@@ -103,10 +103,11 @@ void SceneManager::ChangeScene() {
 
 			}
 			else {
+				// コンティニュー：ゲームオーバー画面を消して、ゲームシーンを最初から始める
 				scene = Scene::kGame;
 
-				delete gameClear;
-				gameClear = nullptr;
+				delete gameOver;
+				gameOver = nullptr;
 
 				gameScene = new GameScene();
 				gameScene->Initialize(engine);
