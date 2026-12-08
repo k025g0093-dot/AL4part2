@@ -2,6 +2,7 @@
 #include "IScene.h"
 #include "../ShizukuEngine/ShizukuEngine.h"
 #include "Fade.h"
+#include "SkyDome.h"
 
 class GameOver : public IScene
 {
@@ -29,6 +30,8 @@ private:
 	Phese mPhese = Phese::kFadeIn;
 
 	Fade* mFade = nullptr;
+
+	SkyDome mSkyDome; // 背景の空
 
 	//BGM（シーンに入ったらループ再生し、シーンを抜けるとき（デストラクタ）で止める）
 	SoundData mBgm{};

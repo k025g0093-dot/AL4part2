@@ -52,15 +52,13 @@ class ShizukuEngine
 {
 public:
 
-	//幅、高さの順で入れる
-	ShizukuEngine(int width, int Height, wstring WinName);//インスタンス関数
 	~ShizukuEngine();//メモリ開放
 
-	void GetInstance(int width, int Height, wstring WinName);//インスタンス取得関数
-
-
 	//初期化関数
-	void Initialize(int width, int Height);
+	//幅、高さの順で入れる
+	void Initialize(int width, int Height, wstring WinName);
+
+	void InitializeSystems(int width, int Height);
 
 	//更新処理
 	void Update();
@@ -91,7 +89,7 @@ public:
 	//音楽再生関数（対応してるのはWAV、MP3）
 	//--------------------------------------------------------------
 	// 戻り値のボイスを SoundStop に渡すと止められる。loop が true ならループ再生
-	IXAudio2SourceVoice* SoundPlay(SoundData soundData, bool loop = false);
+	IXAudio2SourceVoice* SoundPlay(const SoundData& soundData, bool loop = false);
 
 	//--------------------------------------------------------------
 	//音楽停止関数（SoundPlay の戻り値を渡す）
@@ -209,7 +207,7 @@ public:
 	//--------------------------------------------------------------
 	//モデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
 	//--------------------------------------------------------------
-	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, bool LightUse = true, int textureIndex = -1);
 
 	//--------------------------------------------------------------
 	//ソケット式モデル描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
@@ -298,7 +296,7 @@ private://各種変数などの初期化
 	TextureManager mTextureManager{};
 	LightManager mLightManager;
 	Input mInput{};
-	Sound* mSound{};
+	std::unique_ptr<Sound>mSound{};
 
 	Animation mAnimation{};
 	Animator mAnimator{};
@@ -326,10 +324,6 @@ private://各種変数などの初期化
 #endif // USE_IMGUI
 
 
-
-	static ShizukuEngine* mInstance;
-
-
 	std::unique_ptr<TriangleModel> mTriangleModel;
 	std::unique_ptr<Sphere> mSphereModel;
 	std::unique_ptr<Sprite> mSprite;
@@ -348,7 +342,7 @@ private://各種変数などの初期化
 	//デルタタイマーを取得するため
 	Clock mClock;
 
-	RandomEngine* mRandomEngine{};
+	std::unique_ptr<RandomEngine> mRandomEngine{};
 
 	Matrix4x4 mViewProjectionMatrix;
 	Vector3 mShadowCenter{};

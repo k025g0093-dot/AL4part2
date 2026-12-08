@@ -19,6 +19,9 @@ void GameClear::Initialize(ShizukuEngine* engine) {
 	mBgm = mEngine->LoadSound("resources/sound/GameClear.wav");
 	mBgmVoice = mEngine->SoundPlay(mBgm, true);
 
+	// 背景の空
+	mSkyDome.Initialize(mEngine, false); // 空のライティングを切る
+
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
@@ -56,6 +59,9 @@ void GameClear::Update(float dt) {
 }
 
 void GameClear::Draw() {
+
+	// 背景の空
+	mSkyDome.Draw();
 
 	mFade->Draw();
 

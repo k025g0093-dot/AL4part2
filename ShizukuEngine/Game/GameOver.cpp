@@ -19,6 +19,9 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 	mBgm = mEngine->LoadSound("resources/sound/GameOver.wav");
 	mBgmVoice = mEngine->SoundPlay(mBgm, true);
 
+	// 背景の空
+	mSkyDome.Initialize(mEngine, false); // 空のライティングを切る
+
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
@@ -56,6 +59,9 @@ void GameOver::Update(float dt) {
 }
 
 void GameOver::Draw() {
+
+	// 背景の空
+	mSkyDome.Draw();
 
 	mFade->Draw();
 

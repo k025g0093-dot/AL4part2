@@ -43,8 +43,7 @@ struct FormatChunk
 struct SoundData
 {
 	WAVEFORMATEX wfex;
-	BYTE* pBuffer;
-	unsigned int bufferSize;
+	std::vector<BYTE> pBuffer;
 };
 
 class Sound

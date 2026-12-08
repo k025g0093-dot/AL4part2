@@ -15,12 +15,13 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 
 	mShotThisFrame = false;
 
-	mInvincibilityTime--;
+	mInvincibilityTime-=dt;
 	if (mInvincibilityTime <= 0) {
 		mInvincibilityTime = 0;
 	}
 
 	mPosition += cmd.move * (mSpeed * dt);
+
 	mPosition.x = std::clamp(mPosition.x, -kFieldHalf, kFieldHalf);
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
 
@@ -43,18 +44,19 @@ void Player::Update(const PlayerCommand& cmd, float dt) {
 void Player::UpDateDamage() {
 	if (mInvincibilityTime > 0) { return; }
 	mHp -= damage;
-	mInvincibilityTime = 10.0f;
+	mInvincibilityTime = 1.0f;
 	if (mHp <= 0) {
 		mIsAlive = false;
 	}
 }
 
 void Player::Draw(ShizukuEngine* engine) {
+		// 見た目だけ向きと高さを直す（当たり判定に使う mPosition は変えない）
 		engine->DrawModel(
 			mModel,
-			mPosition ,
-			{ 0.0f, mRotationY, 0.0f },
-			{ 1.0f, 1.0f, 1.0f },
+			{ mPosition.x, mPosition.y + kModelOffsetY, mPosition.z },
+			{ 0.0f, mRotationY + kModelYawOffset, 0.0f },
+			mScale,
 			{ 1.0f, 1.0f, 1.0f, 1.0f }
 		);
 }

@@ -35,7 +35,7 @@ private:
 
 	HRESULT mHr = S_OK;
 
-	ShadowMapBuffer* mShadowMapBuffer = nullptr;
+	std::unique_ptr<ShadowMapBuffer> mShadowMapBuffer;
 
 	Matrix4x4* mMappedLightVP = nullptr;
 

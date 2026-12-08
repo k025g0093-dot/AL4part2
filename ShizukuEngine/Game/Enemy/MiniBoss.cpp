@@ -104,15 +104,15 @@ void MiniBoss::Draw(ShizukuEngine* engine) {
 			for (int i = 0; i < 5; i++) {
 				engine->DrawLine(
 					// 1本目（右側）
-					{ mChargeStartPosition.x + (i * 0.035f + mChargeDirection.z * 2.5f), mChargeStartPosition.y + 0.1f , mChargeStartPosition.z - mChargeDirection.x * 2.5f },
-					{ mChargeStartPosition.x + (i * 0.035f + mChargeDirection.z * 2.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z - mChargeDirection.x * 2.5f + mChargeDirection.z * attackLength },
-					{ 1.0f, mAlpha, mAlpha, mAlpha }
+					{ mPosition.x + (i * 0.035f + mChargeDirection.z * 1.5f), mPosition.y + 0.1f , mPosition.z - mChargeDirection.x * 1.5f },
+					{ mChargeStartPosition.x + (i * 0.035f + mChargeDirection.z * 1.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z - mChargeDirection.x * 1.5f + mChargeDirection.z * attackLength },
+					{ mChargeLineColor.r * mAlpha, mChargeLineColor.g * mAlpha, mChargeLineColor.b * mAlpha, mAlpha }
 				);
 				engine->DrawLine(
 					// 2本目（左側）
-					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f), mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 2.5f },
-					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 2.5f + mChargeDirection.z * attackLength },
-					{ 1.0f, mAlpha, mAlpha, mAlpha }
+					{ mPosition.x - (i * 0.035f + mChargeDirection.z * 1.5f), mPosition.y + 0.1f, mPosition.z + mChargeDirection.x * 1.5f },
+					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 1.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 1.5f + mChargeDirection.z * attackLength },
+					{ mChargeLineColor.r * mAlpha, mChargeLineColor.g * mAlpha, mChargeLineColor.b * mAlpha, mAlpha }
 				);
 			}
 		}

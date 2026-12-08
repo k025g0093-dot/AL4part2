@@ -1,26 +1,53 @@
 #include "GameScene.h"
+#include <algorithm>
+
+GameScene::~GameScene() {
+	// 鳴らしっぱなしにならないよう、止めてからデータを解放する
+	// （先にデータを解放すると、鳴っている途中の音が消えたデータを読みにいって壊れる）
+	if (mEngine) {
+		mEngine->SoundStop(mBgmVoice);
+		mBgmVoice = nullptr;
+		for (IXAudio2SourceVoice* voice : mSeVoices) {
+			mEngine->SoundStop(voice);
+		}
+		mSeVoices.clear();
+		mEngine->UnloadSound(&mBgm);
+		mEngine->UnloadSound(&mEnemyDeathSe);
+	}
+}
 
 void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/field/field.obj");
-	// 自機は通常モデル（ボーン・アニメーションなし）に差し替え
-	player = mEngine->LoadModel("resources/player/player.fbx");
+	// 自機のモデル（player.obj / player.mtl / playerMaterial.png）
+	player = mEngine->LoadModel("resources/player/player.obj");
 
 	bulletModel = mEngine->LoadModel("resources/bullet/bullet.fbx");
 	enemyMode = mEngine->LoadModel("resources/enemy/enemy.fbx");
 	chargeWarningModel = mEngine->LoadModel("resources/enemy/charge_warning.fbx");
 	fenceModel = mEngine->LoadModel("resources/electric_fence/electric_fence.fbx");
+	explosionModel = mEngine->LoadModel("resources/Explosion.fbx");
+	explosionRing = mEngine->LoadModel("resources/ExplosionRing.fbx");
+	mAttackEffect = mEngine->LoadModel("resources/BigBossAttackEffect.fbx");
 
 	allyEnemys.clear();
 
 	mSpawnCount = 0;
 
+	//音（BGM はループ）
+	mBgm = mEngine->LoadSound("resources/sound/GamePlaye.wav");
+	mEnemyDeathSe = mEngine->LoadSound("resources/sound/EnemyDeth.wav");
+	mBgmVoice = mEngine->SoundPlay(mBgm, true);
+
 	mPlayer.Initialize(player, -1, Vector3{ 0.0f,0.0f,0.0f });
 	mFollowCamera.Initialize(mPlayer.GetPosition());
 
 	mBigBoss.Initialize(enemyMode, -1, Vector3{ 0.0f,0.0f,20.0f });
+	mBigBoss.SetExplosionModel(explosionModel);
+	mBigBoss.SetExplosionRingMode(explosionRing);
+	mBigBoss.AttackEffect(mAttackEffect);
 
 	// HUDの画像・モデル読み込み
 	mHud.Initialize(mEngine);
@@ -88,7 +115,6 @@ void GameScene::Draw() {
 
 	mEngine->DrawModel(field, {}, {}, { 1,1,1 }, { 1,1,1,1 });
 
-	// ステージ外周の電気柵（モデル自体が ±51 の位置に作ってあるので原点に置くだけ）
 	mEngine->DrawModel(fenceModel, {}, {}, { 1,1,1 }, { 1,1,1,1 });
 
 	mPlayer.Draw(mEngine);
@@ -114,6 +140,9 @@ void GameScene::Draw() {
 }
 
 void GameScene::Run(float dt) {
+
+	// 鳴り終わった効果音を片付ける
+	UpdateSe();
 
 	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput());
 	mPlayer.Update(cmd, dt);
@@ -148,6 +177,7 @@ void GameScene::Run(float dt) {
 	allyEnemys.remove_if([this](Enemy* enemy) {
 		if (!enemy->IsAlive()) {
 
+			PlaySe(mEnemyDeathSe); // 敵が倒れたときの音
 			delete enemy;
 			mEnemiesDefeated++;
 			return true;
@@ -158,6 +188,7 @@ void GameScene::Run(float dt) {
 	allyMiniBoss.remove_if([this](MiniBoss* miniBoss) {
 		if (!miniBoss->IsAlive()) {
 
+			PlaySe(mEnemyDeathSe); // 敵が倒れたときの音
 			delete miniBoss;
 			mEnemiesDefeated++;
 			return true;
@@ -166,7 +197,7 @@ void GameScene::Run(float dt) {
 		});
 
 
-	intervalMarkupRate = 1.0f - (mEnemiesDefeated - 10) * 0.01f;
+	intervalMarkupRate = 1.0f - (mEnemiesDefeated - 10) * 0.05f;
 	if (intervalMarkupRate < 0.1f) {
 		intervalMarkupRate = 0.1f;
 	}
@@ -207,6 +238,30 @@ void GameScene::Run(float dt) {
 
 
 
+
+void GameScene::PlaySe(const SoundData& se) {
+	IXAudio2SourceVoice* voice = mEngine->SoundPlay(se);
+	if (voice) {
+		mSeVoices.push_back(voice);
+	}
+}
+
+void GameScene::UpdateSe() {
+	// 再生が終わった（残りのデータがない）ボイスを破棄する
+	// （SoundPlay は鳴らすたびにボイスを1つ作るので、片付けないと敵を倒すたびに増え続ける）
+	mSeVoices.erase(
+		std::remove_if(mSeVoices.begin(), mSeVoices.end(),
+			[this](IXAudio2SourceVoice* voice) {
+				XAUDIO2_VOICE_STATE state{};
+				voice->GetState(&state);
+				if (state.BuffersQueued == 0) {
+					mEngine->SoundStop(voice);
+					return true;
+				}
+				return false;
+			}),
+		mSeVoices.end());
+}
 
 void GameScene::AddAllyBullet(PlayerBullet* bullet) {
 	allyBullets.push_back(bullet);
@@ -287,11 +342,7 @@ void GameScene::AllCollision() {
 		playerObb.size = { 1.0f,1.0f,1.0f };
 
 		if (mEngine->IsOBBToOBB(playerObb, enemyObb)) {
-
-			Vector3 pos = mPlayer.GetPosition();
-			pos += 0.5f;
 			mPlayer.UpDateDamage();
-			mPlayer.SetPosition(pos);
 		}
 	}
 
@@ -337,11 +388,7 @@ void GameScene::AllCollision() {
 		if (!miniBoss->IsAttack()) { continue; }
 
 		if (mEngine->IsOBBToOBB(playerObb, miniBossObb)) {
-
-			Vector3 pos = mPlayer.GetPosition();
-			pos += 0.5f;
 			mPlayer.UpDateDamage();
-			mPlayer.SetPosition(pos);
 		}
 	}
 
@@ -385,10 +432,7 @@ void GameScene::AllCollision() {
 
 		if (mBigBoss.IsAttack()) {
 			if (mEngine->IsOBBToOBB(playerObb, bigBossObb)) {
-				Vector3 pos = mPlayer.GetPosition();
-				pos += 0.5f;
 				mPlayer.UpDateDamage();
-				mPlayer.SetPosition(pos);
 			}
 		}
 
@@ -416,4 +460,16 @@ void GameScene::AllCollision() {
 		}
 	}
 
+	/*ビッグボスの爆発当たり判定*/
+	{
+		if (mBigBoss.IsBomber()) {
+
+			float distance = Length(SubtractVector3(mPlayer.GetPosition(), mBigBoss.GetPosition()));
+
+			if (distance <= mPlayer.GetRadius() 
+				+ mBigBoss.GetExplosionRadius()) {
+				mPlayer.UpDateDamage();
+			}
+		}
+	}
 }

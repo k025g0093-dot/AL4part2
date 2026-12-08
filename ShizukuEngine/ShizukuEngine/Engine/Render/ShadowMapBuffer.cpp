@@ -1,13 +1,6 @@
 #include "ShadowMapBuffer.h"
 #include "TextureManager/TextureManager.h"
 
-ShadowMapBuffer* ShadowMapBuffer::mInstance = nullptr;
-
-
-ShadowMapBuffer* ShadowMapBuffer::GetInstance() {
-    if (!mInstance) mInstance = new ShadowMapBuffer();
-    return mInstance;
-}
 
 bool ShadowMapBuffer::Initialize(
     ID3D12Device* device,

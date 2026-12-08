@@ -2,25 +2,16 @@
 #include "Collision/BoneCollider.h"
 
 using namespace std;
-//インスタンス初期化
-ShizukuEngine* ShizukuEngine::mInstance = nullptr;
 
-void ShizukuEngine::GetInstance(int width, int Height, wstring WinName) {
-	if (mInstance == nullptr) {
-		//インスタンスがない場合はnewをする
-		mInstance = new ShizukuEngine(Height, width, WinName);
-	}
-}
-
-ShizukuEngine::ShizukuEngine(int width, int Height, wstring WinName) {
+//初期化関数
+void ShizukuEngine::Initialize(int width, int Height, wstring WinName) {
 	mHeight = Height;
 	mWidth = width;
 	mWinApp.InitWindow(width, Height, WinName);
-	Initialize(width, Height);
+	InitializeSystems(width, Height);
 }
 
-//初期化関数
-void ShizukuEngine::Initialize(int width, int Height) {
+void ShizukuEngine::InitializeSystems(int width, int Height) {
 
 	// COM は Windows 機能を使うために先に初期化しておく
 	HRESULT hrCo = CoInitializeEx(0, COINIT_MULTITHREADED);
@@ -49,7 +40,8 @@ void ShizukuEngine::Initialize(int width, int Height) {
 	/*モデルマネージャーの初期化*/
 	mModelManager.Initialize(mDX12Context.GetDevice(), &mTextureManager);
 	/*ランダムエンジンの初期化*/
-	mRandomEngine = new RandomEngine();
+
+	mRandomEngine = std::make_unique<RandomEngine>();
 
 	/*テクスチャのRTVの作成*/
 	mRenderTexture.CreateSceneRtv(
@@ -70,7 +62,7 @@ void ShizukuEngine::Initialize(int width, int Height) {
 
 
 	/*マウス固定機能*/
-	mInput.SetWindow(mWinApp.GetHwnd());
+	//mInput.SetWindow(mWinApp.GetHwnd());
 
 
 	//ImGuiの初期化
@@ -87,7 +79,7 @@ void ShizukuEngine::Initialize(int width, int Height) {
 	);
 #endif // USE_IMGUI
 
-	mSound = new Sound;
+	mSound = std::make_unique<Sound>();
 
 #ifdef _DEBUG
 	mDebugLayer.SetupInfoQueue(mDX12Context.GetDevice());
@@ -115,7 +107,7 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-IXAudio2SourceVoice* ShizukuEngine::SoundPlay(SoundData soundData, bool loop) {
+IXAudio2SourceVoice* ShizukuEngine::SoundPlay(const SoundData& soundData, bool loop) {
 	/*音楽再生*/
 	return mSound->SoundPlayer(soundData, loop);
 }
@@ -209,13 +201,14 @@ int ShizukuEngine::CreateAnimator(int animation) {
 		mFreeAnimatorSlots.pop_back();
 		/*該当のスロットにアニメーターを格納*/
 		mAnimators[freeSlot] = std::move(animator);
+		return freeSlot;
 	}
 	else {
 		/*空きがない場合は後ろに追加していく*/
 		mAnimators.push_back(std::move(animator));
+		mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+		return static_cast<int>(mAnimators.size()) - 1;
 	}
-	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
-	return static_cast<int>(mAnimators.size()) - 1;
 }
 
 void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRoped) {
@@ -559,6 +552,7 @@ void ShizukuEngine::DrawModel
 	const Vector3& rot,
 	const Vector3& scale,
 	const Vector4 color,
+	bool LightUse,
 	int textureIndex
 ) {
 	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
@@ -577,6 +571,7 @@ void ShizukuEngine::DrawModel
 	else {
 		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
 	}
+	model->SetEnableLighting(LightUse);
 	mRenderRequests.DrawRequestsSubmission(req);
 }
 #pragma endregion
@@ -710,7 +705,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
-	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
+	if (mAnimators[boneSlot] == nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);

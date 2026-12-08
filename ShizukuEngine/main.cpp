@@ -8,15 +8,15 @@ const int32_t kClineHeight = 720;
 enum class Scene { kUnknown = 0, kTitle, kGame, kGameClear, kGameOver };
 
 Scene scene = Scene::kTitle;
-ShizukuEngine* engine = nullptr;
+std::unique_ptr<ShizukuEngine>engine;
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
-
-	engine = new ShizukuEngine(kClineWidth, kClineHeight, L"ShizukuEngine");
+	engine = std::make_unique<ShizukuEngine>();
+	engine->Initialize(kClineWidth, kClineHeight, L"ShizukuEngine");
 
 	// シーンマネージャー
 	SceneManager sceneManager;
-	sceneManager.Initialize(engine);
+	sceneManager.Initialize(engine.get());
 
 	MSG msg{};
 	while (msg.message != WM_QUIT) {
@@ -44,8 +44,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 	}
-
-	delete engine;
 
 	return 0;
 }

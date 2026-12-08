@@ -6,7 +6,8 @@ bool ShadowPass::Initialize(
 	ComPtr<ID3D12RootSignature>& rootSig)
 {
 	//newを行う
-	mShadowMapBuffer = new ShadowMapBuffer();
+
+	mShadowMapBuffer = std::make_unique<ShadowMapBuffer>();
 	//初期化をして
 	mShadowMapBuffer->Initialize(device, textureManager);
 	mShadowPipelineState=
@@ -67,7 +68,7 @@ void ShadowPass::Update(const LightData& light,Vector3 shadowCenter)
 	if (std::abs(lightDir.Dot(up)) > 0.99f) up = { 0.0f, 0.0f, 1.0f };
 
 	Matrix4x4 view = MakeLookAtMatrix(lightPos, shadowCenter, up);
-	Matrix4x4 proj = MakeOrthographicMatrix(-25.0f, 25.0f, 25.0f, -25.0f, 0.1f, 100.0f);
+	Matrix4x4 proj = MakeOrthographicMatrix(-30.0f, 30.0f, 30.0f, -30.0f, 0.01f, 100.0f);
 	*mMappedLightVP = Multiply(view, proj);
 }
 

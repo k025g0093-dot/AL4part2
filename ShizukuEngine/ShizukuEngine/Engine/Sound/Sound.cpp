@@ -86,16 +86,16 @@ SoundData Sound::SoundLoadWave(
         assert(0);
     }
     //データのチャンク部分の読み込み
-    char* pBuffer = new char[data.size];
-    file.read(pBuffer, data.size);
+    SoundData soundData = {};    
+    std::vector<BYTE> pBuffer( (size_t)data.size );
+    
+    file.read(reinterpret_cast<char*>(pBuffer.data()), data.size);
     //WAVEファイルを閉じる
     file.close();
 
-    SoundData soundData = {};
 
     soundData.wfex = format.fmt;
-    soundData.pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-    soundData.bufferSize = data.size;
+    soundData.pBuffer = pBuffer;
 
     return soundData;
 
@@ -151,9 +151,7 @@ SoundData Sound::SoundLoadMP3(const char* filename)
     // SoundDataに詰めて返す
     SoundData soundData = {};
     soundData.wfex = *pwfex;
-    soundData.bufferSize = (UINT32)audioData.size();
-    soundData.pBuffer = new BYTE[soundData.bufferSize];
-    memcpy(soundData.pBuffer, audioData.data(), soundData.bufferSize);
+    soundData.pBuffer=std::move(audioData);
 
     CoTaskMemFree(pwfex);
     return soundData;
@@ -173,9 +171,10 @@ IXAudio2SourceVoice* Sound::SoundPlayer(
     assert(SUCCEEDED(result));
 
     XAUDIO2_BUFFER buf{};
-    buf.pAudioData = soundData.pBuffer;
-    buf.AudioBytes = soundData.bufferSize;
+    buf.pAudioData =soundData.pBuffer.data();
+    buf.AudioBytes =static_cast<UINT32>(soundData.pBuffer.size());
     buf.Flags = XAUDIO2_END_OF_STREAM;
+
     if (loop) {
         buf.LoopCount = XAUDIO2_LOOP_INFINITE;
     }
@@ -197,10 +196,9 @@ void Sound::SoundStop(IXAudio2SourceVoice* voice)
 void Sound::SoundUnLoad(
     SoundData* soundData)
 {
-
-    delete[]soundData->pBuffer;
-    soundData->pBuffer = 0;
-    soundData->bufferSize = 0;
+    if (!soundData) { return; }
+    // 音のデータを捨てる（再生中のボイスは先に SoundStop で止めておくこと）
+    soundData->pBuffer.clear();
+    soundData->pBuffer.shrink_to_fit();
     soundData->wfex = {};
-
 }

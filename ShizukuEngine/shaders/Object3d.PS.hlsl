@@ -52,7 +52,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         textureColor = gTexture.Sample(gSampler, transformedUV.xy);
     }
 
-    if (textureColor.a == 0.0f)
+    if (textureColor.a == 0.5f)
     {
         discard;
     }
@@ -163,7 +163,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         output.color = input.color * textureColor;
     }
       
-    if (output.color.a == 0.0f)
+    if (output.color.a == 0.5f)
     {
         discard;
     }

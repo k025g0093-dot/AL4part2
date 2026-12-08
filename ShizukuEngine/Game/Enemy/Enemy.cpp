@@ -86,10 +86,10 @@ void Enemy::UpDateDamage() {
 	if (mInvincibilityTime > 0) { return;}
 	color = { 1.0f, 1.0f, 1.0f, 0.50f };
 	mHp -= damage;
-	mInvincibilityTime = 10.0f;
 	if (mHp <= 0) {
 		mIsAlive = false;
 	}
+	mInvincibilityTime = 10.0f;
 }
 
 

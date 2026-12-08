@@ -17,6 +17,6 @@ public:
 private:
 	FollowCameraParams mOffset;
 	FollowCameraParams mNowPos;
-	float kInterpolationRate = 0.02f;
+	float kInterpolationRate = 0.2f;
 };
 

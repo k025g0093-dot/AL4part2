@@ -1,5 +1,6 @@
 #pragma once
 #include "IScene.h"
+#include <vector>
 #include "../ShizukuEngine/ShizukuEngine.h"
 #include "Fade.h"
 /*プレイヤー関係*/
@@ -23,6 +24,8 @@ class GameScene : public IScene
 
 public:
 
+	~GameScene() override;
+
 	void Initialize(ShizukuEngine* engine)override;
 	void Update(float dt)override;
 	void Draw()override;
@@ -38,6 +41,8 @@ private:
 	void SpwanEnemy();
 	void SpwanMiniBoss();
 	void AllCollision();
+	void PlaySe(const SoundData& se); // 効果音を鳴らす
+	void UpdateSe();                   // 鳴り終わった効果音を片付ける
 
 
 private:
@@ -75,7 +80,16 @@ private:
 	int dancce = 0;
 	int bulletModel = 0;
 	int enemyMode = 0;
-	int chargeWarningModel = 0; // 中ボスの突進予告
+	int chargeWarningModel = 0;
+	int explosionModel = 0;
+	int explosionRing = -1;
+	int mAttackEffect = -1;
+
+	/*音*/
+	SoundData mBgm{};                             // ゲーム中のBGM（GamePlaye.wav）
+	IXAudio2SourceVoice* mBgmVoice = nullptr;
+	SoundData mEnemyDeathSe{};                    // 敵が倒れたときの音（EnemyDeth.wav）
+	std::vector<IXAudio2SourceVoice*> mSeVoices;  // 鳴らしている効果音（鳴り終わったら破棄する）
 	int fenceModel = 0;         // ステージ外周の電気柵（自機の移動範囲 ±50 に合わせてある）
 
 	//ゲームの状態

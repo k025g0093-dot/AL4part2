@@ -9,7 +9,7 @@ class ShadowMapBuffer
 {
 public:
     static constexpr UINT kShadowMapSize = 4096;
-    static ShadowMapBuffer* GetInstance();
+
 
     bool Initialize(ID3D12Device* device, TextureManager* textureManager);
     void Bind(ID3D12GraphicsCommandList* cmdList, int rootParamIndex);
@@ -21,7 +21,6 @@ public:
     D3D12_GPU_DESCRIPTOR_HANDLE GetSrvGpuHandle() const { return mSrvGpuHandle; }
     D3D12_CPU_DESCRIPTOR_HANDLE GetDsvCpuHandle() const { return mDsvHeap->GetCPUDescriptorHandleForHeapStart(); }
 private:
-    static ShadowMapBuffer* mInstance;
 
     ComPtr<ID3D12DescriptorHeap>  mDsvHeap;          // DSV用ヒープ
     ComPtr<ID3D12Resource>        mPShadowMapResource; // テクスチャ本体

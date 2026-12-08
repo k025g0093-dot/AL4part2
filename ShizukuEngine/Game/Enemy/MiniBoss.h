@@ -80,13 +80,14 @@ private:
 
 	float mAlpha = 1.0f;
 	float mAlphaSpeed = 0.012f;
+	Vector4 mChargeLineColor = { 1.0f, 0.6f, 0.1f, 1.0f }; // 突進の予測線の色（オレンジ）
 
 	float mWaitTimer = 0.0f;
 	float mWaitTime = 1.0f;
 
 	float mChargeSpeed = 20.0f;
 	float mChargeTimer = 0.0f;
-	float mChargeTime = 3.0f;
+	float mChargeTime = 1.5f; // 突進する時間（距離は mChargeSpeed × これ ＝ 30）
 
 
 	bool mIsAlive = true;

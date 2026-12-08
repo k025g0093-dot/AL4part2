@@ -23,6 +23,20 @@ void BigBoss::Update(const Vector3& playerPosition, float dt) {
 		mInvincibilityTime = 0;
 	}
 
+	if (!isBomber) {
+		mExplosionWarningScale.x += -(dt * 20);
+		mExplosionWarningScale.y += -(dt * 20);
+		mExplosionWarningScale.z += -(dt * 20);
+
+		if (mExplosionWarningScale.x < 0 ||
+			mExplosionWarningScale.y < 0 ||
+			mExplosionWarningScale.z < 0
+			)
+		{
+			mExplosionWarningScale = 0;
+		}
+	}
+
 	switch (mState)
 	{
 	case BigBoss::State::kMove:
@@ -30,6 +44,9 @@ void BigBoss::Update(const Vector3& playerPosition, float dt) {
 		break;
 	case BigBoss::State::kAttack:
 		Attack(playerPosition, dt);
+		break;
+	case BigBoss::State::kBombo:
+		UpdateBomber(dt);
 		break;
 	default:
 		break;
@@ -107,15 +124,15 @@ void BigBoss::Draw(ShizukuEngine* engine) {
 			for (int i = 0; i < 5; i++) {
 				engine->DrawLine(
 					// 1本目（右側）
-					{ mChargeStartPosition.x + (i * 0.035f + mChargeDirection.z * 2.5f), mChargeStartPosition.y + 0.1f , mChargeStartPosition.z - mChargeDirection.x * 2.5f },
+					{ mPosition.x + (i * 0.035f + mChargeDirection.z * 2.5f), mPosition.y + 0.1f , mPosition.z - mChargeDirection.x * 2.5f },
 					{ mChargeStartPosition.x + (i * 0.035f + mChargeDirection.z * 2.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z - mChargeDirection.x * 2.5f + mChargeDirection.z * attackLength },
-					{ 1.0f, mAlpha, mAlpha, mAlpha }
+					{ mChargeLineColor.r * mAlpha, mChargeLineColor.g * mAlpha, mChargeLineColor.b * mAlpha, mAlpha }
 				);
 				engine->DrawLine(
 					// 2本目（左側）
-					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f), mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 2.5f },
-					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f )+ mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 2.5f + mChargeDirection.z * attackLength },
-					{ 1.0f, mAlpha, mAlpha, mAlpha }
+					{ mPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f), mPosition.y + 0.1f, mPosition.z + mChargeDirection.x * 2.5f },
+					{ mChargeStartPosition.x - (i * 0.035f + mChargeDirection.z * 2.5f) + mChargeDirection.x * attackLength, mChargeStartPosition.y + 0.1f, mChargeStartPosition.z + mChargeDirection.x * 2.5f + mChargeDirection.z * attackLength },
+					{ mChargeLineColor.r * mAlpha, mChargeLineColor.g * mAlpha, mChargeLineColor.b * mAlpha, mAlpha }
 				);
 			}
 		}
@@ -127,6 +144,37 @@ void BigBoss::Draw(ShizukuEngine* engine) {
 			{ 2.5f, 2.5f, 2.5f },
 			{ color.r, color.g, color.b, color.a }
 		);
+
+		if (bomberDrawFlag) {
+			engine->DrawModel(
+				mAttackEffect,
+				{ mExplosionPos.x,mExplosionPos.y+1.0f,mExplosionPos.z },
+				{ 0.0f, 0.0f, 0.0f },
+				mExplosionRadius,
+				{ 1.0f, 0.0f, 0.0f, 0.7f }
+			);
+		}
+		if (mExplosionWarningScale.x > 0.0f) {
+
+			engine->DrawModel(
+				mExplosionModel,
+				mExplosionPos,
+				{ 0.0f, 0.0f, 0.0f },
+				mExplosionWarningScale,
+				{ 1.0f, 1.0f, 1.0f, 0.7f }
+			);
+			ExplosionRingRot.x += 0.1;
+			ExplosionRingRot.y -= 0.1;
+			ExplosionRingRot.z += 0.1;
+
+			engine->DrawModel(
+				mExplosionRing,
+				mExplosionPos,
+				ExplosionRingRot,
+				mExplosionWarningScale,
+				{ 1.0f, 1.0f, 1.0f, 1.0f }
+			);
+		}
 	}
 }
 
@@ -163,8 +211,38 @@ void BigBoss::Attack(const Vector3& playerPosition, float dt) {
 			mChargeTimer = 0.0f;
 			isAttack = false;
 			mIsChargeDirectionLocked = false;
-			mState = State::kMove;
+			mState = State::kBombo;
 		}
 
+	}
+}
+
+void BigBoss::UpdateBomber(float dt) {
+	mExplosionTimer += dt;
+	if (mExplosionTimer >= mExplosionTime) {
+		mExplosionPos = mPosition;
+		bomberDrawFlag = true;
+		isBomber = true;
+	}
+	if (isBomber) {
+
+		mExplosionWarningScale.x += dt * 10;
+		mExplosionWarningScale.y += dt * 10;
+		mExplosionWarningScale.z += dt * 10;
+
+		ExplosionRadius = mExplosionWarningScale.x;
+
+		if (mExplosionRadius.x <= mExplosionWarningScale.x ||
+			mExplosionRadius.y <= mExplosionWarningScale.y ||
+			mExplosionRadius.z <= mExplosionWarningScale.z
+			)
+		{
+			mExplosionWarningScale = mExplosionRadius;
+			ExplosionRadius = 0;
+			mExplosionTimer = 0;
+			isBomber = false;
+			bomberDrawFlag = false;
+			mState = State::kMove;
+		}
 	}
 }

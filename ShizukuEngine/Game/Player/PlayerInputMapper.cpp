@@ -8,7 +8,8 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt ){
 			float(input.GetKey('W') )- float(input.GetKey('S'))
 			);
 
-	const float turn = float(input.GetKey(VK_RIGHT)) - float(input.GetKey(VK_LEFT));
+	// E で右回り、Q で左回り
+	const float turn = float(input.GetKey('E')) - float(input.GetKey('Q'));
 
 	mAimAngle += turn * mAimTurnSpeed * dt;
 	mAimAngle = std::remainder(mAimAngle, 2.0f * std::numbers::pi_v<float>);
